@@ -1,0 +1,6 @@
+# SOCT-DOMAINS v1
+# Confirmed and candidate domains; one per line.
+# Initial test: tracking endpoint seen in browser Network.
+wcm-ru.frontend.weborama.fr
+# Enable only after testing the initial list:
+# cvt-s2.agl007.site
