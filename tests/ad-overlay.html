@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>SOCT AdGuard — проверка нового маркера</title>
+<style>section{margin:40px;background:#161616;color:white;padding:30px;width:600px;height:320px}button{padding:10px}#result{margin:40px}</style>
+<section id="overlay"><p>Реклама</p><div style="height:200px">Тестовый рекламный блок (без video)</div><button id="skip" disabled>Пропустить через 3</button></section><p id="result">Ожидание</p>
+<script>let n=3;const b=document.getElementById('skip');const timer=setInterval(()=>{n--;if(n===0){clearInterval(timer);b.textContent='Пропустить';b.disabled=false;}else b.textContent='Пропустить через '+n;},1000);b.onclick=()=>{document.getElementById('overlay').remove();document.getElementById('result').textContent='Кнопка пропуска нажата';};</script>

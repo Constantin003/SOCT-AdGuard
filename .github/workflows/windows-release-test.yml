@@ -1,0 +1,62 @@
+name: Windows installer test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "filters/**"
+      - "**/*.md"
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Browser logic tests
+        shell: pwsh
+        run: |
+          Get-ChildItem tests -Filter '*.test.cjs' | ForEach-Object {
+            node $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Test failed: $($_.Name)" }
+          }
+      - name: Signature protocol tests
+        run: dotnet run --project release-tool -- test
+      - name: Validate release config (no private key)
+        shell: pwsh
+        run: |
+          $config = Get-Content windows/update-config.json -Raw | ConvertFrom-Json
+          if ($config.publicKeyPem -match 'PRIVATE KEY') { throw "Never commit a private key" }
+          if ($config.manifestUrl -and $config.manifestUrl -ne 'https://github.com/Constantin003/SOCT-AdGuard/releases/latest/download/update.json') { throw "Unexpected update endpoint" }
+          if ($config.manifestUrl -and !$config.publicKeyPem) { throw "Missing public verification key" }
+      - name: Build setup pair
+        shell: pwsh
+        run: ./Build-ReleasePair.ps1
+      - name: Sign and verify installer with ephemeral test key
+        shell: pwsh
+        run: ./Test-ReleaseSignature.ps1
+      - name: Windows installation, upgrade and uninstall
+        shell: pwsh
+        run: ./Test-Installer.ps1 -DisposableTestMachine
+      - name: Upload verified installers (test artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOCT-AdGuard-Windows-test
+          path: |
+            dist/SOCT-AdGuard-Setup-0.5.2.exe
+            dist/SOCT-AdGuard-Setup-0.5.3.exe
+            dist/SHA256.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOCT-AdGuard-install-logs
+          path: dist/test-logs/
+          if-no-files-found: ignore
+          retention-days: 14

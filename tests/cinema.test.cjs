@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict');
+const C=require('../browsers/chromium/cinema-core.js');
+const M=require('../browsers/chromium/media-learning.js');
+assert(C.marker('Реклама'));assert(C.marker('Реклама: 1/2'));assert(!C.marker('Реклама на сайте'));
+for(const x of ['Пропустить через 10','Пропустить 13','Пропустить рекламу через 5 сек','Skip ad in 4'])assert.equal(C.skip(x),'countdown');
+for(const x of ['Пропустить','Пропустить рекламу','Skip ad'])assert.equal(C.skip(x),'ready');
+assert.equal(C.skip('Пропустить вступление'),'');
+const t=Date.now(),s={enabled:true,smart:true,cinema:true,sites:[]};
+const event={ad:'https://adcdn.remote.example/creative/frag.png?token=private',film:'https://movie.cdn.example/film.mp4?token=private',initiator:'player.film.test',top:'film.test'};
+// Use different registrable domains.
+event.film='https://content.other.test/movie.mp4';
+let r=M.observe([],event,t);assert.equal(r.length,1);assert.equal(M.rules(r,s,t).length,0);
+r=M.observe(r,event,t+1000);assert.equal(r[0].hits,1);
+r=M.observe(r,event,t+16000);assert.equal(r[0].hits,2);
+const rule=M.rules(r,s,t+16000)[0];assert(rule);assert.equal(rule.condition.resourceTypes[0],'media');assert(!JSON.stringify(r).includes('private'));
+const match=new RegExp(rule.condition.regexFilter);assert(match.test(event.ad));assert(!match.test('https://adcdn.remote.example/creative/frag.png/movie.ts'));assert(!match.test('https://adcdn.remote.example/other.mp4'));
+for(const settings of [{...s,smart:false},{...s,cinema:false},{...s,sites:['film.test']},{...s,sites:['remote.example']}])assert.equal(M.rules(r,settings,t+17000).length,0);
+assert.equal(M.rules(r,s,t+16000+M.TTL+1).length,0);
+assert.equal(M.observe([],{...event,ad:'https://other.example/master.m3u8'},t).length,0);
+assert.equal(M.observe([],{...event,film:'https://other.remote.example/movie.mp4'},t).length,0);
+assert.equal(M.observe([],{...event,ad:'blob:https://player.film.test/123'},t).length,0);
+assert.equal(M.observe(r,{...event,ad:'https://adcdn.remote.example/other.mp4',film:event.ad},t+20000).length,0);
+console.log('Cinema labels and confirmed media rules passed.');

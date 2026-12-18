@@ -1,0 +1,15 @@
+app/
+dist/
+**/bin/
+**/obj/
+*.pem
+*.pfx
+*.key
+*.part
+*.snk
+*.p12
+*.p8
+*.cer
+*.zip
+.env
+.env.*

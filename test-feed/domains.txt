@@ -1,0 +1,5 @@
+# SOCT-DOMAINS v1
+# Test 1: tracking request seen in Network.
+wcm-ru.frontend.weborama.fr
+# Test 2: add only after first refresh, without reinstalling.
+# cvt-s2.agl007.site

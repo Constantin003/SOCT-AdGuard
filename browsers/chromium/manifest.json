@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "SOCT AdGuard",
+  "version": "0.5.3",
+  "description": "Local ad blocking and Windows settings",
+  "permissions": [
+    "storage",
+    "alarms",
+    "nativeMessaging",
+    "declarativeNetRequest",
+    "tabs",
+    "webRequest",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "cinema-core.js",
+        "cinema.js"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3W0IxJJz9L8v10Y8ifQkiXYzcZ86StE6fd7sTSEfoUJIrRKT20aJ+7pICdsNZyqrGfY9b9VULXAtDoxFa6z5Oi+FBpq/VUMY/INxYT4R+qNtgi/TBKgFpKn3tRwEOf9lEj6xDNYTQfdoe/cW8qzGJSeXkP4++6M7yZH0cjU8nx1ZuKnCq8HQu24CgnfYQHTDlYSFONucHSbtNsRCWPsFV9Phy7DNH3SWts1a99qhdrFLW+PlOQayf9eQnRf/r45zt0yJvqrKQbprDMvc86bP2faxOqFfMaghgR4/oprusZ2DbvUo4sGM9R+sicvQbUlfXVf3VrElUEvwHJ95yOFZiQIDAQAB"
+}
